@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Editar proveedor{% endblock %}
+{% block header %}Editar proveedor: {{ proveedor.nombre }}{% endblock %} 
+
+{% block formulario %}
+    
+    {# eliminacion de  enctype="multipart/form-data"  ya q no caraga imagen proveedor#}
+
+
+    <form class="form-base" method="post"> 
+        {% csrf_token %}
+        
+        {# renderizado manual para aplicar estilos de forms.py, se saca as_p #}
+        {% for field in form %}
+            <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                {{ field }}
+                
+                {% if field.errors %}
+                    <div class="text-danger small">{{ field.errors|striptags }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="submit" class="btn btn-success me-2">Actualizar</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+    
+    {% if messages %}
+
+        {% for message in messages %}
+
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+
+            {{ message }}
+
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+
+          </div>
+
+        {% endfor %}
+
+      {% endif %}
+
+
+{% endblock %}

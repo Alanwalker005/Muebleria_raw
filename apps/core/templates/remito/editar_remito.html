@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Editar remito{% endblock %}
+{% block header %}Editar remito: {{ remito.id }}{% endblock %}
+
+{% block formulario %}
+{#  formulario principal para edditar remitos #}
+
+    <form method="post">
+        {% csrf_token %}
+        {#formulario dde autenticacion #}
+        <div class="mb-3">
+          {# renderiza etiqueta del campo 'cliente' #}
+          {{ remito_form.cliente.label_tag }}
+          {{ remito_form.cliente }}
+        </div>
+         <div class="mb-3 form-check">
+          {{ remito_form.activo }}
+          {{ remito_form.activo.label_tag }}
+        </div>
+
+
+        <h5>Detalles del remito</h5>
+        {{ formset.management_form }}
+
+
+        {# bucle del formset (detalles del Remito)#}
+          {% for form in formset %}
+                <div class="card mb-2 p-2">
+                  {# itera sobre cada linea de detalle preexistente del remito #}
+                  {{ form.id }} 
+                  {# campos de edicion del detalle  #}
+                  {{ form.producto.label_tag }} {{ form.producto }}
+                  {{ form.cantidad.label_tag }} {{ form.cantidad }}
+                  {{ form.descripcion.label_tag }} {{ form.descripcion }}
+
+                  {% if form.errors %}
+                    <div class="text-danger">
+                      {{ form.errors }}
+                    </div>
+                  {% endif %}
+                </div>
+          {% endfor %}
+
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+    </form>
+   {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+{% endblock %}

@@ -6,9 +6,6 @@ entorno.gitignore
 *.pyc
 __pycache__/
 
-# Base de datos SQLite
-*.sqlite3
-
 # Archivos de logs
 *.log
 

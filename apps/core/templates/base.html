@@ -7,20 +7,29 @@
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
+    <!-- Bootstrap cons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="/">Mueblería Stock</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavLanding" aria-controls="navbarNavLanding" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+          <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+      <!-- Logo / Nombre -->
+      <a class="navbar-brand fw-bold" href="#">Mueblería</a>
 
-                <div class="collapse navbar-collapse" id="navbarNavLanding">
+      <!-- Boton toggle para moviles -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavLanding" aria-controls="navbarNavLanding" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!--menu-->>
+      <div class="collapse navbar-collapse" id="navbarNavLanding">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                      {% block nav_items %}
+                      
+                      {% endblock %}
+                    </ul>
                     <div class="d-flex ms-auto">
                         {% if user.is_authenticated %}
                         <div class="dropdown">
@@ -43,63 +52,174 @@
             </div>
         </nav>
     </header>
-
-    <main class="">
-        <div class="card border-0 shadow rounded-4">
-            <div class="card-header bg-primary text-white text-center">
+    {% block buscador %}{% endblock %}
+   <main class="pt-5 mt-5">
+    
+        {% block content %}
+          <div class="container mt-5">
+            <div class="card shadow-sm">
+              <div class="card-header bg-primary text-white text-center">
                 <h5 class="mb-0 w-100">{% block header %}Stock{% endblock %}</h5>
+              </div>
+              <div class="card-body">
+                {% block formulario %}{% endblock %}
+              </div>
             </div>
-                    {% block content %}{% endblock %}
-            {% block outside_card %}{% endblock %}
-        </div>
+          </div>
+        {% endblock %}
     </main>
 
     <!-- Bootstrap Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     {% block extra_js %}{% endblock %}
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- este bloque inicializa las datatables con el id de la tabla-->
+<!--dataTables convierte las tablas estaticas herramientas de gestion interactivas(buscador,paginacion etc) -->
+<script>
+  $(document).ready(function () {
+    $('#tablaProductos').DataTable({
+      // selecciona la tabla tablaProductos  y la convierte en un DataTables
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+    
+
+    $('#tablaProductosInactivos').DataTable(dataTableConfig);({
+      // inicializa la tabla de clientes ('#tablaClientes_') con paginacion de 10 y idioma español
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+  });
+</script>
+
+<script>
+  $(document).ready(function () {
+    $('#tablaClientes_').DataTable({
+      // inicializa la tabla de clientes ('#tablaClientes_') con paginacion de 10 y idioma español
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+    $('#tablaClientesInactivos').DataTable({
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+  });
+</script>
+<script>
+  $(document).ready(function () {
+    $('#tablaProveedor').DataTable({
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+    $('#tablaProveedorInactivos').DataTable({
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+  });
+</script>
+<script>
+  $(document).ready(function () {
+    $('#tablaCategoria').DataTable({
+      // inicializa la tabla de categorias ('#tablaCategoria_') con paginacion(10) y  el idioma español
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+     $('#tablaCategoriaInactivos').DataTable({
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+  });
+</script>
+<script>
+  $(document).ready(function () {
+    $('#tablaRemito_').DataTable({
+      // inicializa la tabla de remitos ('#tablaRemito_') con paginacion (10) y  el idioma español
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+    $('#tablaRemitoInactivos').DataTable({
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+  });
+</script>
+
+
+<script>
+  $(document).ready(function () {
+    $('#tablaVentas_').DataTable({
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    });
+
+  });
+</script>
+<script>
+  $(document).ready(function () {
+    
+    var configUsuarios = {
+      "pageLength": 10,
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+      }
+    };
+    
+    // inicializa la tabla de usuarios activos
+    // id: #tablaUsuario
+    $('#tablaUsuario').DataTable(configUsuarios); 
+
+    // inicializa la tabla de usuarios inactivos
+    // id: #tablaUsuarios_Inactivo 
+    $('#tablaUsuarios_Inactivo').DataTable(dataTableConfig); 
+
+  });
+</script>
+
+<!-- select2  -->
+
+<!-- CSS de Select2 -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+{#libreria q carga los archivos JS/CSS de Select2, q convierte los menus desplegables (selectores) en campos con busqueda y mejor estilo #}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css" rel="stylesheet" />
+<script>
+  $(document).ready(function() {
+    $('#select-categoria').select2({
+      placeholder: "Seleccione una categoría",
+      allowClear: true,
+      theme: "bootstrap4" 
+    });
+  });
+</script>
 </body>
-<!-- <footer class="text-center mt-2 mb-2">
 
-    <div class="row">
-        <div class="col-md-6 mb-3">
-                <h2>Contáctanos</h2>
-                <form class="form-base" method="post" action="#">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="nombre" class="form-label">Nombre</label>
-                        <input type="text" class="form-control" id="nombre" name="nombre" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Correo</label>
-                        <input type="email" class="form-control" id="email" name="email" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="mensaje" class="form-label">Mensaje</label>
-                        <textarea class="form-control" id="mensaje" name="mensaje" rows="4" required></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Enviar</button>
-                </form>
-        </div>
-        <div class="col-md-6 mb-2 d-flex justify-content-center">
-                <H2>Ubicación</H2>
-                <div class="ratio ratio-16x9" style="max-width: 350px; width: 100%;">
-                    <iframe 
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3040.2552839470626!2d-65.0929846!3d-43.2940032!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xbe01571e488a5ac9%3A0xa1390679f9cab82!2sSHOPPING%20LA%20CAPITAL%20S.R.L.!5e0!3m2!1ses-419!2sar!4v1694100000000!5m2!1ses-419!2sar" 
-                        style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
-                    </iframe>
-                </div>
-        </div>
-       <div class="row mt-4">
-    Información de contacto
-    <div class="col-md-6 mb-2">
-        <h2 class="fw-bold">Mueblería Rawson</h2>
-        <p><i class="bi bi-geo-alt-fill"></i> Dirección: Av. Rawson 1234, San Juan, Argentina</p>
-        <p><i class="bi bi-telephone-fill"></i> Teléfono: +54 264 555-1234</p>
-        <p><i class="bi bi-envelope-fill"></i> Email: contacto@rawsonmuebles.com</p>
-        <p><i class="bi bi-clock-fill"></i> Horarios: Lunes a Sábado - 9:00 a 20:00 hs</p>
-    </div>
-</div>
-    <small class="text-muted">&copy; 2024 Mueblería Stock. Todos los derechos reservados.</small>
-
-</footer> -->
-</html>

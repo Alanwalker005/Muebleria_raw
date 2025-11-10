@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Detalle de Proveedor{% endblock %}
+{% block header %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    
+    {# Título dinámico que usa el nombre del proveedor #}
+    <h2 class="mb-4">{{ proveedor.nombre }}</h2> 
+    
+    <div class="card shadow-lg p-4">
+        
+        <h4 class="card-title text-primary">Informacion</h4>
+        <hr>
+        
+        
+        <p><strong>Direccion:</strong> {{ proveedor.direccion }}</p>
+        <p><strong>Telefono:</strong> {{ proveedor.telefono }}</p>
+        <p><strong>Estado:</strong> 
+            {# muestra si el proveedor está activo o inactivo #}
+            {% if proveedor.activo %}
+                <span class="badge bg-success">Activo</span>
+            {% else %}
+                <span class="badge bg-danger">Inactivo</span>
+            {% endif %}
+        </p>
+        
+        <div class="mt-4 text-end">
+            {# enlace para editar proveedor #}
+            <a href="{% url 'editar_proveedor' proveedor.id %}" class="btn btn-warning me-2">Editar</a>
+            
+            
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">Volver</a>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}

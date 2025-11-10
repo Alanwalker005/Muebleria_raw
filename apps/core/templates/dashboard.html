@@ -3,10 +3,13 @@
 
 {% block header_title %} Bienvenido {{ user.first_name }} {% endblock %}
 
-{% block form_card %}{% endblock %}  {# Evita que se aplique el card del formulario #}
-
 {% block nav_items %}
-  <li class="nav-item"><a class="nav-link" href="#busqueda-muebles">Buscar Muebles</a></li>
+    <li class="nav-item"><a class="nav-link" href="#productos">Productos</a></li>
+    <li class="nav-item"><a class="nav-link" href="#clientes">Clientes</a></li>
+    <li class="nav-item"><a class="nav-link" href="#proveedor">Proveedor</a></li>
+    <li class="nav-item"><a class="nav-link" href="#categoria">Categoría</a></li>
+    <li class="nav-item"><a class="nav-link" href="#remito">Remito</a></li>
+    <li class="nav-item"><a class="nav-link" href="#usuarios">Usuarios</a></li>
 {% endblock %}
 
 {% block content %}
@@ -18,6 +21,27 @@
     background-repeat: no-repeat;
     background-attachment: fixed;
   }
+   /* contenedor  scroll para tablas grandes*/
+  .table-scroll-container {
+        
+        max-height: 400px;/* altura maxima antes de que aparezca la barra de scrolleo*/
+        overflow-y: auto;/* activa el scroll vertical */ 
+    }
+
+  /* contenedor  scroll para tablas chicas*/  
+  .table-scroll-container2 {
+        
+        max-height: 200px; 
+        overflow-y: auto;  
+    }
+  /* sstilo para  centrar el contenido de las tablas */
+  .tabla-centrada th, .tabla-centrada td {
+    text-align: center;
+    vertical-align: middle;
+  }
+
+
+
 </style>
 <div class="container mt-5 pt-5">
   {% if messages %}
@@ -29,178 +53,811 @@
   </div>
   {% endif %}
 
-  <!-- Buscador -->
-  <section id="busqueda-muebles">
-    <div class="card mx-auto">
-      <form method="get" action="{% url 'dashboard' %}">
-        <div class="input-group input-group-lg">
-          <span class="input-group-text bg-white border-end-0">
-            <i class="bi bi-search"></i>
-          </span>
-          <input type="text" class="form-control border-start-0" name="q" value="{{ query }}" placeholder="Buscar muebles...">
-          <select class="form-select" name="categoria">
-            <option value="">Todas las categorías</option>
-            {% for cat in categorias %}
-              <option value="{{ cat.id }}" {% if cat.id|stringformat:"s" == categoria_id %}selected{% endif %}>{{ cat.nombre }}</option>
-            {% endfor %}
-          </select>
-          <button class="btn btn-primary" type="submit">Buscar</button>
+
+
+ <!-- Card de acciones -->
+{# bloque de botones de accion (crear producto, cliente, etc) #}
+{# bloque de botones de accion (crear producto, cliente, etc) #}
+{# bootstrap Flex alinea los botones horizontalmente,  en pantallas pequeñas con flex-wrap, asi entran todos #}
+{# btn-md tamaño medio del boton #}
+{# btn-btn color del boton #}
+{# d-flex align-items-center gap-2  alinea el icono y el texto horizontalmente #}
+{# etiqueta <i>  icono de bootstrap  con bi-plus-circle #}
+<div class="container mt-5">
+  <div class="card shadow-lg rounded-4 border-0">
+    <div class="card-header bg-gradient text-primary text-center fs-5 fw-bold rounded-top-4" style="background: linear-gradient(90deg, #0d6efd, #6610f2);">
+      Panel de Acciones
+    </div>
+    {# botones de redireccion a formularios de creacion #}
+    <div class="card-body py-4">
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        
+        {# agregar producto #}
+        <form method="get" action="{% url 'producto_agregar' %}">
+          <button type="submit" class="btn btn-primary btn-md d-flex align-items-center gap-2">
+            <i class="bi bi-plus-circle"></i> Agregar Producto
+          </button>
+        </form>
+
+        {# crear remito #}
+        <form method="get" action="{% url 'crear_remito' %}">
+          <button type="submit" class="btn btn-outline-primary btn-md d-flex align-items-center gap-2">
+            <i class="bi bi-journal-plus"></i> Crear Remito
+          </button>
+        </form>
+
+        {# agregar cliente #}
+        <form method="get" action="{% url 'crear_cliente' %}">
+          <button type="submit" class="btn btn-outline-success btn-md d-flex align-items-center gap-2">
+            <i class="bi bi-person-plus"></i> Agregar Cliente
+          </button>
+        </form>
+
+        {# agregar proveedor #}
+        <form method="get" action="{% url 'crear_proveedor' %}">
+          <button type="submit" class="btn btn-outline-info btn-md d-flex align-items-center gap-2">
+            <i class="bi bi-truck"></i> Agregar Proveedor
+          </button>
+        </form>
+
+        {# agregar categoria #}
+        <form method="get" action="{% url 'crear_categoria' %}">
+          <button type="submit" class="btn btn-outline-warning btn-md d-flex align-items-center gap-2">
+            <i class="bi bi-tags"></i> Agregar Categoría
+          </button>
+        </form>
+        
+        {# crear usuario #}
+        <form method="get" action="{% url 'crear_usuario' %}">
+          <button type="submit" class="btn btn-outline-secondary btn-md d-flex align-items-center gap-2">
+            <i class="bi bi-person-plus"></i> Agregar Usuario
+          </button>
+        </form>
+
+      </div>
+    </div>
+</div>
+<!--------------------------------------------------------------------------------------------------------------------------->
+<!--productos-->
+<!--------------------------------------------------------------------------------------------------------------------------->
+
+{#tabla productos#}
+<section id="productos" class="bg-white p-4 rounded shadow-sm mt-4 mx-auto" style="max-width:100%;">
+    <h2 class="text-center mb-4">Productos</h2>
+    
+    <div class="row gy-4">
+        
+        <div class="col-12"> 
+            <div class="card shadow-sm">
+                
+                {# encabezado con d-flex para alinear  el boton (derecha-arriba) y el titulo#}
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    
+                    <h5 class="mb-0">Productos </h5>
+                    {# data-bs-toggle:indica(a bootstrap) q este boton debe activar el componente collapse (de javascript) #}
+                    <button  meth class="btn btn-sm btn-outline-light" type="button" 
+                            data-bs-toggle="collapse"
+                            data-bs-target="#productosInactivosCollapse"  {#es el id  del el div  que se colapsa y expande #}
+                            aria-expanded="false" {# false indica que el contenido esta oculto, se actualiza  a true al expandirse #}
+                            aria-controls="productosInactivosCollapse">{# vincula el boton de control con el id del elemento que esta controlando #}
+                        Productos desactivados
+                    </button>
+                    
+                </div>
+                
+                <div class="card-body table-responsive">
+                    <table id="tablaProductos" class="table table-striped tabla-centrada">
+                      {# se inicializa con dataTables (tablaProproducto , que se usa en el base, para inciar datablae) #}
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Categoria</th>
+                                <th>Stock</th>
+                                <th>Precio</th>
+                                <th>Proveedor</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                      
+                            {% for producto in productos %}
+                            <tr {% if producto.stock == 0 %}class="table-danger"{% endif %}>
+                                <td>{{ producto.nombre }}</td>
+                                <td>{{ producto.categoria.nombre }}</td>
+                                <td>{{ producto.stock }}</td>
+                                <td>${{ producto.precio }}</td>
+                                <td>{{ producto.proveedor.nombre }}</td>
+                                <td>
+                                    {# ver detalle: enlace que redirige a la vista ver_producto, le pasa el id del producto actual #}
+                                    <a href="{% url 'ver_producto' producto.id %}" class="btn btn-outline-info btn-sm me-1">Ver</a>
+
+                                    {# editar es el formlario get que va a la vista producto_editar (edita los datos del productor.id) #}
+                                    <form method="get" action="{% url 'producto_editar' producto.id %}" style="display:inline;"><button type="submit" class="btn btn-outline-success btn-sm">Editar</button></form>
+                                   
+                                    {# desactivar es el formulario post  que llama a la vista producto_eliminarr #}
+                                    <form method="post" action="{% url 'producto_eliminar' producto.id %}" style="display:inline;">
+                                      {% csrf_token %}
+                                      <button type="submit" class="btn btn-outline-danger btn-sm"
+                                      onclick="return confirm('¿Desea desactivarr este producto?');">
+                                      Desactivar
+                                      </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}{# se ejecuta  si el producto_activos esta vacio #}
+                            <tr><td colspan="7" class="text-center">Sin registros</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-      </form>
+        
+        {# productos desactivados- #}
+
+        {# div que se oculta o muestra  con el boton de toggle(el boton con dos estados oculto o visible) #}
+        <div class="collapse col-12 mt-3" id="productosInactivosCollapse">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white text-center">Productos desactivados </div>
+                <div class="card-body table-responsive">
+                    <table id='tablaProductosInactivos' class="table table-striped tabla-centrada">
+                      {# se inicializa con dataTables (tablaProveedorinactivos , que se usa en el base, para inciar datablae) #}
+                        <thead>
+                            <tr>
+                              <th>Producto</th>
+                              <th>Categoria</th>
+                              <th>Stock</th>
+                              <th>Precio</th>
+                              <th>Proveedor</th>
+                              <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prod in producto_inactivo %}
+                            <tr>
+                             
+                                <td>{{ prod.nombre }}</td>
+                                <td>{{ prod.categoria.nombre }}</td>
+                                <td>{{ prod.stock }}</td>
+                                <td>${{ prod.precio }}</td>
+                                <td>{{ prod.proveedor.nombre }}</td>
+                                <td>
+                                  {# reactiva un producto inactivo, es el ormulario postpara cambiar: activo=true #}
+                                  <form method="post" action="{% url 'reactivar_producto' prod.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Desea reactivar a este producto?');">
+                                       Reactivar
+                                    </button>
+                                  </form>
+                                </td>
+                            </tr>
+                            {% empty %}{# se ejecuta  si el producto_inactivo esta vacio #}
+
+                            {# muestra un mensaje en una sola celda que abarca todas las columnas #}
+                            <tr><td colspan="7" class="text-muted text-center">sin registros</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
     </div>
-  </section>
+</section>
 
-  <!-- Botón agregar producto -->
+<!--------------------------------------------------------------------------------------------------------------------------->
+<!--clienes-->
+<!--------------------------------------------------------------------------------------------------------------------------->
+{#tabla clientes acitvos#}
+<section id="cliente" class="bg-white p-4 rounded shadow-sm mt-4 mx-auto" style="max-width:100%;">
+  <h2 class="text-center mb-4">Clientes</h2>
+  <div class="row gy-4">
+   
+     <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Clientes </h5>
+          <button class="btn btn-sm btn-outline-light" type="button" 
+              data-bs-toggle="collapse" 
+              data-bs-target="#clientesInactivosCollapse" 
+              aria-expanded="false" 
+              aria-controls="clientesInactivosCollapse">
+              Clientes inactivos
+          </button>
 
-<div class="mb-4 text-center d-flex gap-3 mt-3 flex-wrap justify-content-center">
-  <!-- Agregar producto -->
-  <form method="get" action="{% url 'producto_agregar' %}">
-    <button type="submit" class="btn btn-primary">Agregar producto</button>
-  </form>
+        </div>           
+        <div class="card-body table-responsive">
+          <table id="tablaClientes_" class="table table-striped tabla-centrada">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Direccion</th>
+                <th>Telefono</th>
+                <th>Email</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cliente in clientes %}
+              <tr>
+                <td>{{ cliente.nombre }}</td>
+                <td>{{ cliente.direccion }}</td>
+                <td>{{ cliente.telefono }}</td>
+                <td>{{ cliente.email }}</td>
+                <td>
+                  <a href="{% url 'ver_cliente' cliente.id %}" class="btn btn-outline-info btn-sm me-1">Ver</a>
+                  <form method="get" action="{% url 'editar_cliente' cliente.id %}" style="display:inline;">
+                    <button type="submit" class="btn btn-outline-success btn-sm">Editar</button>
+                  </form>
+                 <form method="post" action="{% url 'eliminar_cliente' cliente.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm"
+                       onclick="return confirm('¿Desea desactivar este cliente?');">
+                      Desactivar
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6" class="text-center">Sin registros</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="collapse col-12 mt-3" id="clientesInactivosCollapse">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white text-center">Clientes inactivos</div>
+                <div class="card-body table-responsive">
+                    <table id='tablaClientesInactivos' class="table table-striped tabla-centrada">
+                        <thead>
+                          <tr>
+                            <th>Nombre</th>
+                            <th>Direccion</th>
+                            <th>Telefono</th>
+                            <th>Email</th>
+                            <th>Acciones</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                        {% for cli in clientes_inactivos %}
+                          <tr>
+                            <td>{{ cli.nombre }}</td>
+                            <td>{{ cli.direccion }}</td>
+                            <td>{{ cli.telefono }}</td>
+                            <td>{{ cli.email }}</td>
+                            <td>
+                              <form method="post" action="{% url 'reactivar_cliente' cli.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Desea reactivar a este cliente?');">
+                                 Reactivar
+                                </button>
+                              </form>
+                            </td>
+                          </tr>
+                          {% empty %}
+                          <tr>
+                             <td colspan="5" class="text-center">Sin registros</td>
+                          </tr>
+                          {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+      </section>
 
-  <!-- Crear remito -->
-          <form method="get" action="{% url 'crear_remito' %}">
-            <button type="submit" class="btn btn-outline-primary">Crear remito</button>
-          </form>
-          <form method="get" action="{% url 'crear_cliente' %}">
-            <button type="submit" class="btn btn-outline-success w-100">Agregar Cliente</button>
-          </form>
-          <form method="get" action="{% url 'crear_proveedor' %}">
-            <button type="submit" class="btn btn-outline-info w-100">Agregar Proveedor</button>
-          </form>
-          <form method="get" action="{% url 'crear_categoria' %}">
-            <button type="submit" class="btn btn-outline-warning w-100">Agregar Categoría</button>
-          </form>
-  </div>
-</div>
+<!--------------------------------------------------------------------------------------------------------------------------->
+<!--proveedores-->
+<!--------------------------------------------------------------------------------------------------------------------------->
+{#tabla proveedores#}
+<section id="proveedor" class="bg-white p-4 rounded shadow-sm mt-4 mx-auto" style="max-width:100%;">
+{# se inicializa con dataTables (tablaProveedor , que se usa en el base, para inciar datablae) #}
+  <h2 class="text-center mb-4">Proveedores</h2>
+  <div class="row gy-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Proveedores </h5> 
+            {# boton de inactivos #}
+            
+            <button class="btn btn-sm btn-outline-light" type="button" 
+                    data-bs-toggle="collapse" 
+                    data-bs-target="#proveedoresInactivosCollapse" 
+                    aria-expanded="false" 
+                    aria-controls="proveedoresInactivosCollapse">
+                Proveedores inactivos
+            </button>
+        </div>
+        
+        <div class="card-body table-responsive">
+            <table id="tablaProveedor" class="table table-striped tabla-centrada">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Dirección</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {# Nota: Usaremos 'proveedores' para los activos, asumiendo el filtro en views.py #}
+                    {% for proveedor in proveedores %}
+                    <tr>
+                        <td>{{ proveedor.nombre }}</td>
+                        <td>{{ proveedor.telefono }}</td>
+                        <td>{{ proveedor.direccion }}</td>
+                        <td>
+                            {# ver detalle: enlace que redirige a la vista ver_proveedor, le pasa el id del proveedor actual #}
+                            <a href="{% url 'ver_proveedor' proveedor.id %}" class="btn btn-outline-info btn-sm me-1">Ver</a>
 
+                            {# editar es el formlario get que va a la vista editar_usarion (edita los datos del proveedor.id) #}
+                            <form method="get" action="{% url 'editar_proveedor' proveedor.id %}" style="display:inline;"><button type="submit" class="btn btn-outline-success btn-sm">Editar</button></form>
 
-  <!-- Tabla de productos -->
-<div class="card shadow-sm mt-5">
-    <div class="card-header bg-primary text-white">Productos</div>
-    <div class="card-body">
-      <table class="table table-striped" id="tablaProductos">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Producto</th>
-            <th>Categoría</th>
-            <th>Stock</th>
-            <th>Precio</th>
-            <th>Proveedor</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for producto in productos %}
-          <tr {% if producto.stock == 0 %}class="table-danger"{% endif %}>
-            <td>{{ producto.id }}</td>
-            <td>{{ producto.nombre }}</td>
-            <td>{{ producto.categoria.nombre }}</td>
-            <td>{{ producto.stock }}</td>
-            <td>${{ producto.precio }}</td>
-            <td>{{ producto.proveedor.nombre }}</td>
-            <td>
-              <form method="get" action="{% url 'producto_editar' producto.id %}" style="display:inline;">
-                <button type="submit" class="btn btn-outline-success btn-sm">Editar</button>
-              </form>
-              <form method="post" action="{% url 'producto_eliminar' producto.id %}" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-danger btn-sm"
-                        onclick="return confirm('¿Estás seguro de que deseas eliminar este producto?');">
-                  Eliminar
-                </button>
-              </form>
-            </td>
-          </tr>
-          {% empty %}
-          <tr>
-            <td colspan="8" class="text-center">No hay productos registrados.</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+                            {# desactivar es el formulario post  que llama a la vista eliminar_proveedor #}
+                            <form method="post" action="{% url 'eliminar_proveedor' proveedor.id %}" style="display:inline;">
+                              {% csrf_token %}
+                              <button type="submit" class="btn btn-outline-danger btn-sm"
+                                onclick="return confirm('¿Desea eliminar este producto?');">
+                               Desactivar
+                              </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">Sin registros</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+      </div>
+    </div>
+    <!-- Tabla de proveedores inactivos -->
+    <div class="collapse col-12 mt-3" id="proveedoresInactivosCollapse">
+      <div class="card shadow-sm">
+        <div  class="card-header bg-secondary text-white text-center">Proveedores inactivos </div>
+        <div class="card-body table-responsive">
+            <table id="tablaProveedorInactivos" class="table table-striped tabla-centrada">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Telefono</th>
+                        <th>Direccion</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+      
+                    {% for prov_inactivo in proveedores_inactivos %}
+                    <tr>
+                        <td>{{ prov_inactivo.nombre }}</td>
+                        <td>{{ prov_inactivo.telefono }}</td>
+                        <td>{{ prov_inactivo.direccion }}</td>
+                        <td>
+                          <form method="post" action="{% url 'reactivar_proveedor' prov_inactivo.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Desea reactivar a este proveedor?');">
+                               Reactivar
+                            </button>
+                          </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">Sin registros</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
   </div>
-</div>
+</section>
 
-<!-- Tabla Proveedores -->
-<div class="card shadow-sm mt-5">
-    <div class="card-header bg-primary text-white text-center">Proveedores</div>
-    <div class="card-body p-2">
-      <table class="table table-striped text-center mb-0" id="tablaProveedores" style="table-layout: fixed;">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Teléfono</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for proveedor in proveedores %}
-          <tr>
-            <td>{{ proveedor.id }}</td>
-            <td>{{ proveedor.nombre }}</td>
-            <td>{{ proveedor.telefono }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+<!--------------------------------------------------------------------------------------------------------------------------->
+<!--categpria-->
+<!--------------------------------------------------------------------------------------------------------------------------->
+
+{#tabla categoria#}
+<section id="categoria" class="bg-white p-4 rounded shadow-sm mt-4 mx-auto" style="max-width:100%;">
+    <h2 class="text-center mb-4">Categoria</h2>
+    
+    <div class="row gy-4">
+        
+        <div class="col-12">
+            <div class="card shadow-sm">
+                
+               
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Categorias</h5>
+                    
+                    <button class="btn btn-sm btn-outline-light" type="button" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#categoriasInactivasCollapse" 
+                            aria-expanded="false" 
+                            aria-controls="categoriasInactivasCollapse">
+                            Categorias desactivadas
+                    </button>
+                </div>
+                
+                <div class="card-body table-responsive">
+                    <table id="tablaCategoria" class="table table-striped tabla-centrada">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            
+                            {% for categoria in categorias %}
+                            <tr>
+                                <td>{{ categoria.nombre }}</td>
+                                <td>
+                                  
+                                    <a href="{% url 'ver_categoria' categoria.id %}" class="btn btn-outline-info btn-sm me-1">Ver</a>
+                                    
+                                    <form method="get" action="{% url 'editar_categoria' categoria.id %}" style="display:inline;">
+                                        <button type="submit" class="btn btn-outline-success btn-sm">Editar</button>
+                                    </form>
+                                    
+                                    <form method="post" action="{% url 'eliminar_categoria' categoria.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                            onclick="return confirm('¿Desea desactivar esta categoria?');">
+                                            Desactivar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                
+                                <td colspan="3" class="text-center">Sin registros</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+   <!--tabla categorias inactivas-->
+    
+    <div class="collapse col-12 mt-3" id="categoriasInactivasCollapse">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white text-center">Categorias inactivas </div>
+            <div class="card-body table-responsive">
+                <table id="tablaCategoriaInactivos" class="table table-striped tabla-centrada">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        {% for cate in categorias_inactivas %}
+                        <tr>
+                            <td>{{ cate.nombre }}</td>
+                            <td>
+                                <form method="post" action="{% url 'reactivar_categoria' cate.id %}" style="display:inline;"> 
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success" 
+                                            onclick="return confirm('¿Desea reactivar esta categoría?');">
+                                        Reactivar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center">Sin registros</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--------------------------------------------------------------------------------------------------------------------------->
+<!--remitos-->
+<!--------------------------------------------------------------------------------------------------------------------------->
+{#tabla remitos#}
+<section id="remito" class="bg-white p-4 rounded shadow-sm mt-4 mx-auto" style="max-width:100%;">
+  <h2 class="text-center mb-4">Remitos</h2>
+  <div class="row gy-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+       <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Remito</h5>
+          <button class="btn btn-sm btn-outline-light" type="button" 
+            data-bs-toggle="collapse" 
+            data-bs-target="#remitosInactivosCollapse" 
+            aria-expanded="false" 
+            aria-controls="remitosInactivosCollapse">
+            Remitos desactivados
+          </button>
+        </div>
+        <div class="card-body table-responsive">
+          <table id="tablaRemito_" class="table table-striped tabla-centrada">
+            <thead>
+                    <tr>
+                      
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th>Importe Total</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for remito in remitos %}
+                    <tr>
+                        
+                        <td>{{ remito.cliente.nombre }}</td>
+                        <td>{{ remito.fecha }}</td>
+                        <td>${{ remito.importe_total }}</td>
+                        <td> 
+                        <a href="{% url 'ver_remito' remito.id %}" class="btn btn-outline-info btn-sm me-1">Ver</a>
+                          <form method="get" action="{% url 'editar_remito' remito.id %}" style="display:inline;">
+                            <button type="submit" class="btn btn-outline-success btn-sm">Editar</button>
+                          </form>
+                          <form method="post" action="{% url 'eliminar_remito' remito.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                              onclick="return confirm('¿Desea desactivar  este remito?');">
+                              Desactivar
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
+                      {% empty %}
+                      <tr>
+                        <td colspan="5" class="text-center">Sin registros</td>
+                      </tr>
+                      {% endfor %}
+            </tbody>
+           </table>
+        </div>
+      </div>
+    </div>
+    <!--tablar emitos desactivados-->
+     <div class="collapse col-12 mt-3" id="remitosInactivosCollapse">
+      <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white text-center">Remitos inactivos</div>
+        <div class="card-body table-responsive">
+         <table id="tablaRemitoInactivos" class="table table-striped tabla-centrada">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th>Importe Total</th>
+                        <th>Ver</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for remito in remitos_inactivos %}
+                    <tr>
+                        
+                        <td>{{ remito.cliente.nombre }}</td>
+                        <td>{{ remito.fecha }}</td>
+                        <td>${{ remito.importe_total }}</td>
+                      
+                        <td>
+                          <form method="get" action="{% url 'editar_remito' remito.id %}" style="display:inline;">
+                            <button type="submit" class="btn btn-outline-success btn-sm">Editar</button>
+                          </form>
+                          <form method="post" action="{% url 'reactivar_remito' remito.pk %}" style="display:inline;">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Desea reactivar a este remito?');">
+                            Reactivar
+                          </button>
+                             
+                        </td>
+                    </tr>
+                   </tr>
+                   {% empty %}
+                   <tr>
+                     <td colspan="4" class="text-center">sin registros</td>
+                   </tr>
+                   {% endfor %}
+                </tbody>
+            </table>
+        </div>
+      </div>
     </div>
   </div>
+</section>
 
-  <!-- Tabla Categorías -->
-<div class="card shadow-sm mt-5">
-    <div class="card-header bg-primary text-white text-center">Categorías</div>
-    <div class="card-body p-2">
-      <table class="table table-striped text-center mb-0" id="tablaCategorias" style="table-layout: fixed;">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for categoria in categorias %}
-          <tr>
-            <td>{{ categoria.id }}</td>
-            <td>{{ categoria.nombre }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+<!--------------------------------------------------------------------------------------------------------------------------->
+<!--usuarios-->
+<!--------------------------------------------------------------------------------------------------------------------------->
+{#tabla de usuarios#}
+<section id="usuario" class="bg-white p-4 rounded shadow-sm mt-4 mx-auto" style="max-width:100%;">
+    <h2 class="text-center mb-4">Usuarios</h2>
+    <div class="row gy-4">
+
+        <div class="col-12">
+            <div class="card shadow-sm">
+                
+                
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center"> 
+                    <h5 class="mb-0">Usuario </h5>
+                    
+                    <button class="btn btn-sm btn-outline-light" type="button" 
+                          data-bs-toggle="collapse" 
+                          data-bs-target="#usuariosInactivosCollapse" 
+                          aria-expanded="false" 
+                          aria-controls="usuariosInactivosCollapse">
+                        Usuarios desactivados
+                    </button>
+                </div> 
+                
+                <div class="card-body table-responsive">
+                    <table id="tablaUsuario" class="table table-striped tabla-centrada">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuario</th>
+                                <th>Email</th>
+                                <th>Estado</th>
+                                <th>Rol</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                           
+                            {% for usuario in usuarios %}
+                            <tr>
+                                <td>{{ usuario.id }}</td>
+                                <td>{{ usuario.username }}</td>
+                                <td>{{ usuario.email }}</td>
+                                <td>
+                                    {% if usuario.is_active %}
+                                        {# lo muestra  verde si el usuario puede iniciar sesion #}
+                                        <span class="badge bg-success">Activo</span>
+                                    {% else %}
+                                        {# lo muestra  rojo si el usuario esta desactivado #}
+                                        <span class="badge bg-danger">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                                {#muestra si es admin ,de staff o usuario comun#}
+                                <td>{% if usuario.is_superuser %}Admin{% elif usuario.is_staff %}Staff{% else %}Usuario{% endif %}</td>
+                                <td>
+                                    <a href="{% url 'ver_usuario' usuario.id %}" class="btn btn-outline-info btn-sm me-1">Ver</a>
+                                    <form method="get" action="{% url 'editar_usuario' usuario.pk %}" style="display:inline;">
+                                        <button type="submit" class="btn btn-outline-success btn-sm">Editar</button>
+                                    </form>
+                                  
+                                    <form method="post" action="{% url 'eliminar_usuario' usuario.id %}" style="display:inline;">
+                                      {% csrf_token %}
+                                      <button type="submit" class="btn btn-outline-danger btn-sm"
+                                        onclick="return confirm('¿Desea desactivar al usuario?');">
+                                         Desactivar 
+                                      </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                              
+                                <td colspan="6" class="text-center">Sin  registros</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+       
+        <div class="collapse col-12 mt-3" id="usuariosInactivosCollapse"> 
+            <div class="card shadow-sm">
+                 <div class="card-header bg-secondary text-white text-center">Usuarios inactivos</div>
+                 <div class="card-body table-responsive">
+                    <table id="tablaUsuarios_Inactivo" class="table table-striped tabla-centrada">
+                        <thead>
+                           <tr>
+                                <th>ID</th>
+                                <th>Usuario</th>
+                                <th>Email</th>
+                                <th>Estado</th>
+                                <th>Rol</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            
+                            {% for usuario in usuario_inactivos %}
+  
+                            <tr>
+                                <td>{{ usuario.id }}</td>
+                                <td>{{ usuario.username }}</td>
+                                <td>{{ usuario.email }}</td>
+                                <td>
+                                    {% if usuario.is_active %}
+                                     
+                                        <span class="badge bg-success">Activo</span>
+                                    {% else %}
+                                        
+                                        <span class="badge bg-danger">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                                <td>{% if usuario.is_superuser %}Admin{% elif usuario.is_staff %}Staff{% else %}Usuario{% endif %}</td>
+                                <td>
+                                    <form method="post" action="{% url 'reactivar_usuario' usuario.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Desea reactivar a este usuario?');">
+                                            Reactivar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                               
+                                <td colspan="6" class="text-center">Sin resgistros</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--------------------------------------------------------------------------------------------------------------------------->
+<!--tabla de ventas-->
+<!--------------------------------------------------------------------------------------------------------------------------->
+
+
+<section class="bg-white p-4 rounded shadow-sm mt-4 mx-auto" style="max-width:100%;">
+  <h2 class="text-center mb-4">Ventas</h2>
+  <div class="d-flex justify-content-between flex-wrap">
+   <div class="w-100 mb-2 d-flex justify-content-center mx-auto">
+      <div class="card shadow-sm flex-fill h-100">
+        <div class="card-header bg-primary text-white text-center">Ventas</div>
+        <div class="card-body table-responsive">
+            <table id="tablaVentas_" class="table table-striped mx-auto" style="width:90%;">
+                <thead>
+                  <tr>
+                    <th>Categoria</th>
+                    <th>Producto</th>
+                    <th>Cliente</th>
+                    <th>Cantidad</th>
+                    <th>Precio unitario</th>
+                    <th>Subtotal</th>
+                    <th>Fecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for venta in ventas %}
+                  <tr>
+                    <td>{{ venta.producto.categoria.nombre }}</td>
+                    <td>{{ venta.producto.nombre }}</td>
+                    <td>{{ venta.remito.cliente.nombre }}</td>
+                    <td>{{ venta.cantidad }}</td>
+                    <td>${{ venta.precio_unitario }}</td>
+                    <td>${{ venta.subtotal }}</td>
+                    <td>{{ venta.remito.fecha|date:"Y-m-d" }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+
+        </div>
+      </div>
     </div>
   </div>
-</div>
-
-<!-- ver detalles de los remitos -->
-
-<!-- Tabla de Remitos -->
-
-<div class="container mt-4">
-    <h2>Dashboard de Remitos</h2>
-    <table class="table table-hover">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Cliente</th>
-                <th>Fecha</th>
-                <th>Importe Total</th>
-                <th>Ver</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for remito in remitos %}
-            <tr>
-                <td>{{ remito.id }}</td>
-                <td>{{ remito.cliente.nombre }}</td>
-                <td>{{ remito.fecha }}</td>
-                <td>${{ remito.importe_total }}</td>
-                <td><a href="{% url 'ver_Remito' remito.id %}" class="btn btn-sm btn-info">Ver</a></td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+</section>
 
 {% endblock %}

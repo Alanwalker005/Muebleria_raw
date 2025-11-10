@@ -1,9 +1,13 @@
 {% extends "base.html" %}
+{# texto que aparece en la pestaña del navegador #}
 {% block title %}Iniciar Sesión{% endblock %}
 
+
+{#  formulario de login #}
 {% block content %}
 <div class="container d-flex justify-content-center align-items-center" style="height: 80vh;">
     <div class="card p-4 shadow" style="width: 100%; max-width: 400px;">
+        {# mensajes de error (se manejan en  la vista)  #}
         {% if mensaje %}
             <div  class="alert alert-danger alert-dismissible fade show" role="alert">
                 <strong>Error!</strong> {{ mensaje }}
@@ -11,20 +15,33 @@
             </div>
         {% endif %}
        
+         {#formulario dde autenticacion #}
         <h2 class="text-center mb-4">Iniciar Sesión</h2>
         <form class="form-base" method="post" action="{% url 'login' %}">
-            {% csrf_token %}
+            {% csrf_token %}{# token de seguridad obligatorio para peticiones post #}
             <div class="mb-3">
-                <label for="username" class="form-label">Usuario:</label>
+                <label for="username" class="form-label"> Usuario:</label>
                 <input class="form-control" type="text" id="username" name="username" required>
+                {# en el input el atributo name="username" es el nombre que se  espera en request.POST #}
             </div>
+            {# Campo contraseña #}
             <div class="mb-3">
                 <label for="password" class="form-label">Contraseña:</label>
+                {#en el input type="password" oculta los caracteres y name="password" es la clave esperada #}
                 <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            <div class="text-end mb-3">
+                <a href="{% url 'recuperar_contrasena' %}" class="small text-muted">
+                    Olvidé mi contraseña
+                </a>
             </div>
             <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
         </form>
     <div class="text-center mt-3">
-        <p>¿No tienes cuenta? <a href="#">Regístrate aquí</a></p>
+        <p>¿No tienes cuenta? <a href="{% url 'crear_usuario' %}" class="btn btn-outline-secondary w-100 mt-2">Regístrate aquí</a>
+</p>
     </div>
+    </div>
+</div>
+
 {% endblock content %}

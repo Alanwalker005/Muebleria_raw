@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Crear Usuario{% endblock %}
+
+{% block header %}Crear Usuario{% endblock %}
+
+{% block formulario %}
+{#  formulario de alta de usuario #}
+
+    <form method="post">
+        {% csrf_token %} {# token de seguridad obligatorio para la peticion POS. #}
+        
+        {% for field in form %}
+            {# itera sobre cada campo del  form:CrearUsuarioForm (username, email, password1, password2, es_superusuario) #}
+            <div class="mb-3">
+                
+                {# muestra la etiqueta del campo: Usuario:, Email, etc#}
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                
+                
+                {{ field }}
+                
+                {% if field.errors %}
+                    {#muestra mensajes de error si la validacion de django falla #}
+                    <div class="text-danger small">{{ field.errors|striptags }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn btn-primary w-100">Crear</button>
+    </form>
+    
+    {% if messages %}
+        {# muestra mensajes de exito o errores generales #}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endblock formulario %}

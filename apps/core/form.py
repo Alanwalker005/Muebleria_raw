@@ -1,5 +1,8 @@
 from django import forms
-from .models import Categoria, Cliente, DetalleRemito, Producto, Proveedor, Remito
+from .models import Categoria, Cliente, DetalleRemito, Producto, Proveedor, Remito, Usuario
+from django.contrib.auth.forms import UserChangeForm # Importar el formulario de edición base
+from django.contrib.auth.forms import UserCreationForm
+
 
 class ProductoForm(forms.ModelForm):
     class Meta:
@@ -32,12 +35,13 @@ class ProductoForm(forms.ModelForm):
 class ClienteForm(forms.ModelForm):
     class Meta:
         model = Cliente
-        fields = ['nombre', 'direccion', 'telefono', 'email']
+        fields = ['nombre', 'direccion', 'telefono', 'email','activo']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control'}),
             'direccion': forms.TextInput(attrs={'class': 'form-control'}),
             'telefono': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'activo': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
 class ProveedorForm(forms.ModelForm):
@@ -54,17 +58,20 @@ class ProveedorForm(forms.ModelForm):
 class CategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
-        fields = ['nombre']
+        fields = ['nombre','activo']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+            'activo': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
 class RemitoForm(forms.ModelForm):
     class Meta:
         model = Remito
-        fields = ['cliente']
+        fields = ['cliente','activo']
         widgets = {
-            'cliente': forms.Select(attrs={'class': 'form-select'})
+            'cliente': forms.Select(attrs={'class': 'form-select'}),
+            'activo': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+
         }
 
 
@@ -77,3 +84,62 @@ class DetalleRemitoForm(forms.ModelForm):
             'cantidad': forms.NumberInput(attrs={'class': 'form-control'}),
             'descripcion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Opcional'}),
         }
+
+
+class CrearUsuarioForm(UserCreationForm):
+
+
+        # no estan en el bloque class Meta porque se estaa sobrescribiendo o añadiendo campos directamente a la clase CrearUsuarioForm
+        email = forms.EmailField(required=True)#campo de correo electrónico al formulario y lo hace obligatorio, ya que UserCreationForm generalmente no lo exige por defecto
+        es_superusuario = forms.BooleanField(required=False, label='¿Es superusuario?')#: Añade la casilla de verificación necesaria para que un administrador pueda otorgar permisos de Superusuario al nuevo registro.
+        
+
+        class Meta:
+            model = Usuario
+            fields = [
+                'username', 
+                'email', 
+         
+        ]
+        
+        def save(self, commit=True):
+            """sobrescribe el metodo save para guardar campos personalizados y activa banderas"""
+        
+        # lama al guardado original
+            user = super().save(commit=False)
+        
+        
+            user.activo = True 
+
+        # asigna permisos si la casilla fue marcada
+            if self.cleaned_data.get('es_superusuario'):
+                user.is_superuser = True
+                user.is_staff = True
+            
+        # activa la bandera de cambio forzado de contraseña 
+            user.primer_ingreso = True 
+        
+            if commit:
+                user.save()
+            
+            return user
+
+class EditarUsuarioForm(UserChangeForm):
+    """formulario para editar la informacion de un Usuario existente
+    """
+    class Meta:
+        model = Usuario
+        # campos que el administrador puede modificar:
+        
+        fields = (
+            'username', 
+            'email', 
+            'activo',        
+            'is_superuser',  
+            'is_staff',
+            
+
+        
+        )
+        exclude = ('password',)
+        

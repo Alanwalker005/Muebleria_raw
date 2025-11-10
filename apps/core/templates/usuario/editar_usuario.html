@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Usuario{% endblock %}
+
+{% block header %}Editar Usuario: {{ usuario.username }}{% endblock %} 
+
+
+{# en la  logica del formulario el instance=usuario en la  vista  asegura que los datos nuevos se guarden en el registro existente sin cambiar la#}
+{#contraseña (porque de eso se encarga el EditarUsuarioForm)#}
+
+{% block formulario %}
+    {# se elimina enctype="multipart/form-data" porq que no se suben archivos #}
+    <form class="form-base" method="post">
+        {% csrf_token %}
+        
+        {# renderiza la fila de errores generales del formulario (no asociados a un campo) #}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger mb-3">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {# itera sobre cada campo del form: EditarUsuarioForm #}
+        {% for field in form %}
+            {% if field.name == 'password' %}
+            {% else %}
+                <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                
+                {# renderiza el input o select con el valor actual del usuario (gracias a  usar instance=usuario, que es la instancia actual del usuario) #}
+                {{ field }} 
+
+                
+                {# muestra errores especificos del campo #}
+                {% if field.errors %}
+                    <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                {% endif %}
+                </div>
+            {% endif%}
+        {% endfor %}
+        <div class="mb-4 mt-4">
+             
+             <a href="{% url 'cambiar_contrasena' %}" class="btn btn-sm btn-outline-danger">
+                 Cambiar Contraseña
+             </a>
+        </div>
+       
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="submit" class="btn btn-success me-2">Actualizar</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+    
+    
+{% endblock formulario %}

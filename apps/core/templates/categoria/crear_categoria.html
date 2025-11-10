@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{#titulo de la pestaña y del encabezado principal con la variable dinamica 'titulo'(en la vista crear_usuario) #}
+
+{% block header %}{{ titulo }}{% endblock %}
+{% block formulario %}
+
+  {# envia los datos para creacion o edicion #}
+  <form class="form-base" method="post">
+        
+        {% csrf_token %} {# token de seguridad obligatorio. #}
+        
+        
+        {% for field in form %}
+            {# itera sobre cada campo del objeto 'form' ( nombre, direccion, telefono, etc.) #}
+            <div class="mb-3">
+                
+                
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                
+                {# renderiza el campo html y aplica los estilos de bootstrap definidos en forms.py #}
+                {{ field }}
+                
+                {% if field.errors %}
+                    {# muestra mensajes de error de validacion  justo debajo del campo que fallo #}
+                    <div class="text-danger small">{{ field.errors|striptags }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        
+        <div class="d-flex justify-content-end gap-2">
+            <button type="submit" class="btn btn-success">Guardar</button>
+            
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Volver </a>
+        </div>
+    </form>
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+{% endblock %}

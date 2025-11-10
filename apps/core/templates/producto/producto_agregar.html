@@ -1,15 +1,42 @@
 {% extends "base.html" %}
 
+
 {% block title %}Agregar Producto{% endblock %}
 {% block header %}Agregar Producto{% endblock %}
 
-{% block content %}
-<form class="form-base" method="post" enctype="multipart/form-data">
-  {% csrf_token %}
-  {{ form.as_p }} <a href="{% url 'crear_categoria' %}" class="btn btn-sm btn-outline-success">Crear categorías</a>
-  <div class="d-flex justify-content-end gap-2 mt-3">
-    <button type="submit" class="btn btn-success">Guardar</button>
-    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancelar</a>
-  </div>
-</form>
+{% block formulario %}
+    
+    {# aca si el atributo enctype="multipart/form-data" es necesario porque el formulario productoForm tiene el campo 'imagen' #}
+    <form class="form-base" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+       
+        <div class="mb-3 text-end">
+             {# enlace para crear una categoria sin salir del formulario #}
+             <a href="{% url 'crear_categoria' %}" class="btn btn-sm btn-outline-info" target="_blank">Crear categoria</a>
+        </div>
+        
+        {# se cambio a renderizado manual#}
+        {% for field in form %}
+            <div class="mb-3">
+                
+                {# Etiqueta del campo #}
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                
+                {# renderiza el campo (incluye el input de imagen ) #}
+                {{ field }}
+                
+                {% if field.errors %}
+                    {# muestra errores de validacion  #}
+                    <div class="text-danger small">{{ field.errors|striptags }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+       
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="submit" class="btn btn-success">Guardar</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Volver </a>
+        </div>
+    </form>
 {% endblock %}

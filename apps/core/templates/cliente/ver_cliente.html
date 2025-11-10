@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Detalle de Cliente{% endblock %}
+{% block header %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    
+    <h2 class="mb-4">{{ cliente.nombre }}</h2> 
+    
+    <div class="card p-3 shadow-sm">
+        <h4 class="card-title text-primary">Informacion cliente</h4>
+        <hr>
+        <p><strong>Dirección:</strong> {{ cliente.direccion }}</p>
+        <p><strong>Teléfono:</strong> {{ cliente.telefono }}</p>
+        <p><strong>Email:</strong> {{ cliente.email }}</p>
+    </div>
+    
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary mt-4">Volver </a>
+
+</div>
+
+{% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+{% endblock %}

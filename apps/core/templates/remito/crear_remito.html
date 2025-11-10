@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Crear remito{% endblock %}
+{% block header %}Nuevo remito{% endblock %}
+
+{% block formulario %}
+
+    {# formulario que controla la cantidad #}
+    <form method="get" class="mb-3">
+        <label for="cantidad" class="form-label">Cantidad de productos</label>
+        <input type="number" name="cantidad" id="cantidad" min="1" max="20" value="{{ request.GET.cantidad|default:1 }}" class="form-control" style="max-width: 150px;">
+        <button type="submit" class="btn btn-outline-primary mt-2">Confirmar</button>
+        {# al confirmar, se recarga la pagina y la vista genera el numero de formularios detallados #}
+    </form>
+
+    {# formulario principal #}
+    <form method="post">
+        {% csrf_token %}
+        
+        {# campo que selecciona cliente #}
+        <div class="mb-3">
+            {{ remito_form.cliente.label_tag }} {# renderiza la etiqueta "Cliente:" #}
+            {{ remito_form.cliente }}          {# renderiza el select/dropdown de clientes activos #}
+        </div>
+
+        <h4>Detalles</h4>
+        {# muestra los formularios de detalle que se han cargado (segun el numero de get  'cantidad') #}
+        <p class="text-muted">Estas cargando {{ formset.total_form_count }} productos</p>
+
+        {# campo oculto que dataTables y formSets usan para contar y gestionar los formularios enviados #}
+        {{ formset.management_form }} 
+        
+        {# itera sobre el conjunto de formularios de detalle (DetalleFormSet) #}
+        {% for form in formset %}
+            <div class="border p-3 mb-2">
+                {{ form.id }} {# campo con el id del detalle ( para guardado/edicion) #}
+                
+                {# campos individuales del detalle #}
+                <div class="mb-2">{{ form.producto.label_tag }} {{ form.producto }}</div>
+                <div class="mb-2">{{ form.cantidad.label_tag }} {{ form.cantidad }}</div>
+                <div class="mb-2">{{ form.descripcion.label_tag }} {{ form.descripcion }}</div>
+                
+                
+                {# muestra errores de validacion  para el formulario de detalle actual #}
+                {% if form.errors %}
+                <div class="text-danger">
+                    {{ form.errors }}
+                </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        {# muestra errores generales del formulario remito #}
+        {% if remito_form.errors %}
+        <div class="text-danger">
+            {{ remito_form.errors }}
+        </div>
+        {% endif %}
+
+        
+      
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Crear Remito</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Volver</a>
+        </div>
+    </form>
+
+{% endblock %}

@@ -43,6 +43,8 @@ INSTALLED_APPS = [
 
 ]
 
+AUTH_USER_MODEL = 'core.Usuario'
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -51,6 +53,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'apps.core.middleware.ForzarCambioContrasenaMiddleware',
 ]
 
 ROOT_URLCONF = 'stock.urls'
@@ -132,3 +135,10 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'           
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'ldgil@udc.edu.ar'
+EMAIL_HOST_PASSWORD = 'mwbq kcdr eaxp ykoi'
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
